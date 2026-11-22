@@ -1,103 +1,101 @@
 # TriageAI
 
-Solução full-stack para automação de triagem de emails corporativos. Utiliza NLP e LLMs para classificar mensagens e sugerir respostas, otimizando o fluxo operacional.
+> **Solução Full Stack de automação e triagem inteligente de e-mails corporativos — combinando NLP clássico (NLTK) e IA Generativa (Groq / LLaMA) com saídas JSON estritas e dashboard de telemetria em tempo real.**
 
-**Demo Online:** [https://triage-ai-pxyg.onrender.com](https://triage-ai-pxyg.onrender.com)
+🌐 **Demo Online (Produção):** [https://triage-ai-pxyg.onrender.com](https://triage-ai-pxyg.onrender.com)
+
+![Python](https://img.shields.io/badge/Python_3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq_API_(LLaMA)-F55036?style=for-the-badge&logo=openai&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Render](https://img.shields.io/badge/Deploy-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)
+
+---
 
 ## Sobre o Projeto
 
-Desenvolvido para o desafio técnico da AutoU, o sistema reduz o tempo de triagem manual categorizando emails em:
-- **Produtivo:** Requer ação (ex: reembolso, suporte).
-- **Improdutivo:** Informativo/Social (ex: agradecimentos).
+Desenvolvido para resolver o gargalo operacional de triagem manual de comunicações corporativas, o **TriageAI** recebe texto livre ou arquivos (`.pdf` / `.txt`), classifica automaticamente a intenção e sugere uma resposta pronta:
+- **Produtivo:** Mensagens que exigem ação imediata (ex: suporte técnico, reembolso, incidentes).
+- **Improdutivo:** Mensagens informativas ou sociais (ex: agradecimentos, confirmações simples).
 
-## Arquitetura Técnica e Engenharia de Prompt
+---
 
-Projeto estruturado em **Clean Architecture** e **Separation of Concerns**:
+## Arquitetura & Pipeline Híbrido (NLP + LLM)
 
-- **Backend (Flask):** Padrão *Application Factory* e *Service Layer* para isolar regras de negócio e validações.
-- **IA Generativa & Engenharia de Prompt:** Inferência via Groq API (GPT-OSS / LLaMA) com **Structured Outputs (JSON estrito)**, mitigando alucinações e garantindo respostas determinísticas e tipadas.
-- **NLP Clássico:** Pré-processamento e sanitização de texto com NLTK (limpeza e extração de tokens relevantes).
-- **Frontend:** Server-Side Rendering com Jinja2, estilizado com TailwindCSS e interações via Vanilla JS.
+Estruturado em **Clean Architecture** (*Application Factory* + *Service Layer*):
 
-## Stack
+```mermaid
+flowchart LR
+    Input["Input do Usuário\n(Texto / PDF / TXT)"] --> Val["Validação de Conflito\n& Extrator PyPDF2"]
+    Val --> NLP["Pré-processamento NLP\n(NLTK: Sanitização & Limpeza)"]
+    NLP --> LLM["Groq API (LLaMA)\nStructured JSON Output"]
+    LLM --> Resp["Classificação + Sugestão\nde Resposta"]
+    LLM -.-> Metrics["Dashboard de Telemetria\n(Latência, Tokens & Erros)"]
+```
 
-- **Core:** Python 3.12+, Flask
-- **IA:** GPT-OSS via Groq API
-- **NLP/Utils:** NLTK, PyPDF2
-- **Frontend:** HTML5, TailwindCSS, JavaScript
+---
+
+## Decisões Técnicas & Trade-offs
+
+| Desafio Técnico | Decisão Adotada | Por que esta escolha (Trade-off)? |
+| :--- | :--- | :--- |
+| **Alucinações de formato** quebrando o parser da aplicação | **Structured Outputs (JSON estrito)** | Garante contrato determinístico e tipado entre a resposta da LLM e o backend Flask, eliminando falhas de parsing em produção. |
+| **Custo de tokens e latência** em textos longos ou ruidosos | **Pipeline híbrido com NLTK antes da LLM** | Remove ruído estrutural e sanitiza entradas antes da inferência, reduzindo tokens enviados e tempo de resposta. |
+| **Visibilidade operacional** do uso de IA | **Dashboard Técnico Nativo** | Expõe em tempo real latência de inferência, consumo de tokens e taxa de erro HTTP, facilitando auditoria de performance. |
+| **Acoplamento** entre rotas HTTP e provedor de IA | **Application Factory + Service Layer** | Isola a integração da Groq API em camada dedicada, permitindo trocar de provedor/modelo sem alterar controladores. |
+
+---
+
+## Funcionalidades Principais
+
+1. **Processamento Híbrido:** Suporte a upload de arquivos (`.pdf`, `.txt`) e colagem direta de texto.
+2. **Upload Simulado:** Modo de demonstração rápida para testar o fluxo sem precisar de arquivos locais.
+3. **Prevenção de Conflitos:** Validação inteligente entre entradas simultâneas de texto e arquivo.
+4. **Dashboard de Telemetria:** Acompanhamento em tempo real de latência e consumo de tokens.
+
+---
 
 ## Instalação e Execução Local
 
-### 1. Clonar repositório
+### 1. Clonar o repositório
 ```bash
-git clone [https://github.com/TacioMoreira25/triage-ai.git](https://github.com/TacioMoreira25/triage-ai.git)
+git clone https://github.com/TacioMoreira25/triage-ai.git
 cd triage-ai
-
 ```
 
-### 2. Ambiente Virtual
-
+### 2. Criar ambiente virtual e instalar dependências
 ```bash
 # Linux/Mac
 python3 -m venv venv
 source venv/bin/activate
-
-# Windows
-python -m venv venv
-venv\Scripts\activate
-
-```
-
-### 3. Dependências
-
-```bash
 pip install -r requirements.txt
-
 ```
 
-### 4. Configuração da API (Groq)
-
-Para obter sua chave gratuita:
-
-1. Acesse [console.groq.com/keys](https://console.groq.com/keys).
-2. Faça login e clique em **"Create API Key"**.
-3. Copie a chave gerada (começa com `gsk_`).
-
-Crie um arquivo `.env` na raiz do projeto e cole a chave:
-
+### 3. Configurar chave da Groq API
+Obtenha sua chave gratuita em [console.groq.com/keys](https://console.groq.com/keys) e crie um arquivo `.env` na raiz:
 ```env
-GROQ_API_KEY=gsk_sua_chave_aqui_...
+GROQ_API_KEY=gsk_sua_chave_aqui
 FLASK_ENV=development
-
 ```
 
-### 5. Executar
-
+### 4. Executar
 ```bash
 python3 run.py
-
 ```
-
 Acesse localmente em: `http://127.0.0.1:5000`
 
-## Funcionalidades
+---
 
-1. **Processamento Híbrido:** Upload de arquivos (.pdf, .txt) e entrada de texto.
-2. **Upload Simulado:** Botão de demonstração para testes rápidos sem arquivos locais.
-3. **Prevenção de Conflitos:** Validação inteligente entre inputs de texto e arquivo.
-4. **Dashboard Técnico:** Métricas em tempo real de latência e consumo de tokens.
-
-## Estrutura
+## Estrutura do Projeto
 
 ```text
-/
+triage-ai/
 ├── app/
-│   ├── routes/       # Blueprints (Rotas)
-│   ├── services/     # Lógica de IA e Arquivos
+│   ├── routes/       # Blueprints (Rotas HTTP)
+│   ├── services/     # Lógica de IA (Groq) e leitura de arquivos
 │   ├── static/       # CSS, JS e Assets
-│   ├── templates/    # HTML (Jinja2)
-│   └── utils/        # NLP Cleaning
-├── config.py         # Configurações
+│   ├── templates/    # HTML (Jinja2 + Tailwind)
+│   └── utils/        # Sanitização e limpeza NLP (NLTK)
+├── config.py         # Configurações por ambiente
 └── run.py            # Entry point
-
 ```
