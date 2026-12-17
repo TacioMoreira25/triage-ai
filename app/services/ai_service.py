@@ -8,10 +8,11 @@ from app.utils.text_cleaner import clean_text
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.ERROR)
 
-client = OpenAI(
-    base_url=Config.AI_BASE_URL,
-    api_key=Config.GROQ_API_KEY
-)
+def get_client():
+    return OpenAI(
+        base_url=Config.AI_BASE_URL,
+        api_key=Config.GROQ_API_KEY or "missing-key"
+    )
 
 def classify_and_reply(original_text):
     """Envia texto para LLM (Groq) e retorna JSON estruturado com métricas."""
@@ -26,6 +27,7 @@ def classify_and_reply(original_text):
     """
 
     try:
+        client = get_client()
         response = client.chat.completions.create(
             model=Config.AI_MODEL,
             messages=[

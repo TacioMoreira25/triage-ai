@@ -1,4 +1,6 @@
-# TriageAI
+# TriageAI — Triagem Inteligente de E-mails com IA
+
+[![TriageAI CI](https://github.com/TacioMoreira25/triage-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/TacioMoreira25/triage-ai/actions/workflows/ci.yml)
 
 > **Solução Full Stack de automação e triagem inteligente de e-mails corporativos — combinando NLP clássico (NLTK) e IA Generativa (Groq / LLaMA) com saídas JSON estritas e dashboard de telemetria em tempo real.**
 
@@ -83,6 +85,19 @@ FLASK_ENV=development
 python3 run.py
 ```
 Acesse localmente em: `http://127.0.0.1:5000`
+
+### 5. Executar com Docker
+```bash
+docker build -t triage-ai .
+docker run -p 5000:5000 --env-file .env triage-ai
+```
+
+## Testes Automatizados
+Os testes unitários e de rotas validam a limpeza NLP, o contrato JSON estrito (com mock da Groq API) e os endpoints HTTP:
+```bash
+pip install -r requirements-dev.txt
+pytest -v
+```
 
 ---
 
