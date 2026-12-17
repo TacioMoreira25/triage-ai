@@ -1,15 +1,15 @@
 # TriageAI — Triagem Inteligente de E-mails com IA
 
-[![TriageAI CI](https://github.com/TacioMoreira25/triage-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/TacioMoreira25/triage-ai/actions/workflows/ci.yml)
-
 > **Solução Full Stack de automação e triagem inteligente de e-mails corporativos — combinando NLP clássico (NLTK) e IA Generativa (Groq / LLaMA) com saídas JSON estritas e dashboard de telemetria em tempo real.**
 
 🌐 **Demo Online (Produção):** [https://triage-ai-pxyg.onrender.com](https://triage-ai-pxyg.onrender.com)
 
+[![TriageAI CI](https://github.com/TacioMoreira25/triage-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/TacioMoreira25/triage-ai/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python_3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
 ![Groq](https://img.shields.io/badge/Groq_API_(LLaMA)-F55036?style=for-the-badge&logo=openai&logoColor=white)
 ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Render](https://img.shields.io/badge/Deploy-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)
 
 ---
@@ -105,12 +105,18 @@ pytest -v
 
 ```text
 triage-ai/
+├── .github/workflows/ci.yml  # Pipeline CI (pytest)
 ├── app/
-│   ├── routes/       # Blueprints (Rotas HTTP)
-│   ├── services/     # Lógica de IA (Groq) e leitura de arquivos
-│   ├── static/       # CSS, JS e Assets
-│   ├── templates/    # HTML (Jinja2 + Tailwind)
-│   └── utils/        # Sanitização e limpeza NLP (NLTK)
-├── config.py         # Configurações por ambiente
-└── run.py            # Entry point
+│   ├── routes/               # Blueprints (Rotas HTTP)
+│   ├── services/             # Lógica de IA (Groq) e leitura de arquivos
+│   ├── static/               # CSS, JS e Assets
+│   ├── templates/            # HTML (Jinja2 + Tailwind)
+│   └── utils/                # Sanitização e limpeza NLP (NLTK)
+├── tests/                    # Testes automatizados (pytest)
+├── Dockerfile                # Imagem containerizada da aplicação
+├── .dockerignore
+├── config.py                 # Configurações por ambiente
+├── requirements.txt          # Dependências de produção
+├── requirements-dev.txt      # Dependências de desenvolvimento e testes
+└── run.py                    # Entry point
 ```
